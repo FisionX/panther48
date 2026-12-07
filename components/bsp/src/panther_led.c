@@ -10,6 +10,21 @@
 #define RGB_LED_B 12
 #define RGB_LED_G 13
 
+static esp_err_t set_ledc_channel(ledc_channel_t channel, uint8_t gpio)
+{
+    const ledc_channel_config_t channel_conf = {
+        .gpio_num = gpio,
+        .speed_mode = LEDC_LOW_SPEED_MODE,
+        .channel = channel,
+        .intr_type = LEDC_INTR_DISABLE,
+        .timer_sel = LEDC_TIMER_0,
+        .duty = 0,
+        .hpoint = 0,
+    };
+
+    return ledc_channel_config(&channel_conf);
+}
+
 static esp_err_t set_duty(ledc_channel_t channel, uint8_t duty)
 {
     esp_err_t ret = ledc_set_duty(LEDC_LOW_SPEED_MODE, channel, duty);
@@ -42,17 +57,7 @@ esp_err_t panther_led_init(void)
 
     const int pins[] = {RGB_LED_R, RGB_LED_G, RGB_LED_B};
     for (int i = 0; i < 3; ++i) {               // Set ledc_channel_config for each RGB GPIO
-        const ledc_channel_config_t channel = {
-            .gpio_num = pins[i],
-            .speed_mode = LEDC_LOW_SPEED_MODE,
-            .channel = (ledc_channel_t)i,
-            .intr_type = LEDC_INTR_DISABLE,
-            .timer_sel = LEDC_TIMER_0,
-            .duty = 0,
-            .hpoint = 0,
-        };
-
-        ret = ledc_channel_config(&channel);
+        ret = set_ledc_channel(i, pins[i]);
         if (ret != ESP_OK) {
             goto exit;
         }
