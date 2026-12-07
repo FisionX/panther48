@@ -1,14 +1,22 @@
+#include "esp_log.h"
 #include "mygpio.h"
 #include "panther_led.h"
 #include "driver/ledc.h"
 
 #define TIMER_HZ   5000
 
-#define RGB_LED_STATUS 5
+#define LED_STATUS 5
 
 #define RGB_LED_R 14
 #define RGB_LED_B 12
 #define RGB_LED_G 13
+
+#define STRIP_0_PIN 2
+#define STRIP_1_PIN 4
+#define STRIP_2_PIN 16
+#define STRIP_3_PIN 17
+
+static const char TAG[] = "panther_led";
 
 static esp_err_t set_ledc_channel(ledc_channel_t channel, uint8_t gpio)
 {
@@ -52,18 +60,25 @@ esp_err_t panther_led_init(void)
 
     esp_err_t ret = ledc_timer_config(&timer);
     if (ret != ESP_OK) {
-        goto exit;
+        ESP_LOGE(TAG, "Failed to config ledc timer");
     }
 
     const int pins[] = {RGB_LED_R, RGB_LED_G, RGB_LED_B};
     for (int i = 0; i < 3; ++i) {               // Set ledc_channel_config for each RGB GPIO
         ret = set_ledc_channel(i, pins[i]);
         if (ret != ESP_OK) {
-            goto exit;
+            ESP_LOGE(TAG, "Failed to configure ledc channel (%d)", i);
         }
     }
 
-exit:
+    const int led_pins[] = {STRIP_0_PIN, STRIP_1_PIN, STRIP_2_PIN, STRIP_3_PIN};
+    for (int i = 0; i > sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
+        ret = mygpio_set_direction(led_pins[i], MYGPIO_MODE_OUTPUT);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to configure led strip led (%d)", i + 1);
+        }
+    }
+
     return ret;
 }
 
@@ -84,5 +99,5 @@ esp_err_t panther_led_rgb_set(uint8_t r, uint8_t g, uint8_t b)
 
 esp_err_t panther_led_status_set(bool state)
 {
-    return ESP_ERR_NOT_FINISHED; // TODO
+    return mygpio_set_level(LED_STATUS, state);
 }
