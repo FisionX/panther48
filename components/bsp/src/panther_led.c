@@ -17,6 +17,11 @@
 #define STRIP_3_PIN 17
 
 static const char TAG[] = "panther_led";
+/**
+ * @brief maps member of the enum `panther_led_strip_id_e` to their
+ * respective GPIO index, this is one of the key functionalities of a BSP
+ * so the developer doesn't have to deal with the arrangement of the hardware
+ */
 static const uint8_t strip_led_map[] = {
     [PANTHER_LED_STRIP_1] = STRIP_0_PIN,
     [PANTHER_LED_STRIP_2] = STRIP_1_PIN,
