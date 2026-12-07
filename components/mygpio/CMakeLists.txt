@@ -1,2 +1,5 @@
-idf_component_register(SRCS "mygpio.c" "regs/regs.c"
-                    INCLUDE_DIRS "include")
+idf_component_register(
+            SRCS
+                "esp32/mygpio.c"
+                "esp32/regs/regs.c"
+                INCLUDE_DIRS "include")
