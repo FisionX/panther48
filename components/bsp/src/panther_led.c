@@ -17,6 +17,12 @@
 #define STRIP_3_PIN 17
 
 static const char TAG[] = "panther_led";
+static const uint8_t strip_led_map[] = {
+    [PANTHER_LED_STRIP_1] = STRIP_0_PIN,
+    [PANTHER_LED_STRIP_2] = STRIP_1_PIN,
+    [PANTHER_LED_STRIP_3] = STRIP_2_PIN,
+    [PANTHER_LED_STRIP_4] = STRIP_3_PIN,
+};
 
 static esp_err_t set_ledc_channel(ledc_channel_t channel, uint8_t gpio)
 {
@@ -50,7 +56,7 @@ static esp_err_t set_duty(ledc_channel_t channel, uint8_t duty)
 
 esp_err_t panther_led_init(void)
 {
-    const ledc_timer_config_t timer = {         // Configure ledc timer config
+    const ledc_timer_config_t timer = {         // Configure ledc timer for RGB led
         .speed_mode = LEDC_LOW_SPEED_MODE,
         .duty_resolution = LEDC_TIMER_8_BIT,
         .timer_num = LEDC_TIMER_0,
@@ -100,4 +106,9 @@ esp_err_t panther_led_rgb_set(uint8_t r, uint8_t g, uint8_t b)
 esp_err_t panther_led_status_set(bool state)
 {
     return mygpio_set_level(LED_STATUS, state);
+}
+
+esp_err_t panther_led_strip_set(panther_led_strip_id_e index, bool level)
+{
+    return mygpio_set_level(strip_led_map[index], level);
 }
