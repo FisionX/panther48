@@ -4,6 +4,11 @@ This project aims to teach firmware development with the use of the panther48 de
 board, this project contains module examples with direct register access for the extensa
 esp32 and RISCV.
 
+# Documentation
+
+Like most modern software, this project is meant to be browsed inside a GIT repository,
+the readme markdown files will be opened automatically below like this README file.
+
 ## Coding rules
 
 TODO: specify the folder structure `src/`, `include`, `priv_include`, `priv_src`, etc and how to
