@@ -75,7 +75,7 @@ esp_err_t panther_led_init(void)
     }
 
     const int pins[] = {RGB_LED_R, RGB_LED_G, RGB_LED_B};
-    for (int i = 0; i < 3; ++i) {               // Set ledc_channel_config for each RGB GPIO
+    for (uint8_t i = 0; i < 3; ++i) {               // Set ledc_channel_config for each RGB GPIO
         ret = set_ledc_channel(i, pins[i]);
         if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to configure ledc channel (%d)", i);
@@ -83,7 +83,7 @@ esp_err_t panther_led_init(void)
     }
 
     const int led_pins[] = {STRIP_0_PIN, STRIP_1_PIN, STRIP_2_PIN, STRIP_3_PIN};
-    for (int i = 0; i > sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
+    for (uint8_t i = 0; i > sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
         ret = mygpio_set_direction(led_pins[i], MYGPIO_MODE_OUTPUT);
         if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to configure led strip led (%d)", i + 1);
@@ -97,7 +97,7 @@ esp_err_t panther_led_rgb_set(uint8_t r, uint8_t g, uint8_t b)
 {
     const uint8_t duties[] = {r, g, b};
     esp_err_t ret = ESP_OK;
-    for (int i = 0; i < 3; ++i) {
+    for (uint8_t i = 0; i < 3; ++i) {
         ret = set_duty(i, duties[i]);
 
         if (ret != ESP_OK) {
