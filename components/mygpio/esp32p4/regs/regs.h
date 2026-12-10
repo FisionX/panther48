@@ -3,10 +3,6 @@
 
 // ESP32-P4 GPIO and IO MUX registers (hardware revisions 1 and 3).
 #define MYGPIO_HWREG32(addr) (*(volatile uint32_t *)(uintptr_t)(addr))
-#define MYGPIO_PIN_COUNT 55
-#define MYGPIO_BANK_WIDTH 32U
-#define MYGPIO_BANK_BIT_MASK (MYGPIO_BANK_WIDTH - 1U)
-#define MYGPIO_INTR_SOURCE 74
 #define MYGPIO_BASE 0x500E0000UL
 #define MYGPIO_GPIO_OUT_W1TS MYGPIO_HWREG32(MYGPIO_BASE + 0x08)
 #define MYGPIO_GPIO_OUT_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x0C)
