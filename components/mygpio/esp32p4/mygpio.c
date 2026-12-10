@@ -15,13 +15,13 @@ static mygpio_intr_t gpio_interrupts[MYGPIO_PIN_COUNT];
 
 static inline void mygpio_output_enable(uint8_t pin, bool enable)
 {
-    uint32_t mask = 1UL << (pin & 31);
+    uint32_t mask = 1UL << (pin & MYGPIO_BANK_BIT_MASK);
     if (enable == true) {
-        volatile uint32_t *reg = pin < 32 ? &MYGPIO_GPIO_ENABLE_W1TS : &MYGPIO_GPIO_ENABLE1_W1TS;
+        volatile uint32_t *reg = pin < MYGPIO_BANK_WIDTH ? &MYGPIO_GPIO_ENABLE_W1TS : &MYGPIO_GPIO_ENABLE1_W1TS;
         *reg = mask;
         return;
     }
-    volatile uint32_t *reg = pin < 32 ? &MYGPIO_GPIO_ENABLE_W1TC : &MYGPIO_GPIO_ENABLE1_W1TC;
+    volatile uint32_t *reg = pin < MYGPIO_BANK_WIDTH ? &MYGPIO_GPIO_ENABLE_W1TC : &MYGPIO_GPIO_ENABLE1_W1TC;
     *reg = mask;
 }
 
@@ -75,15 +75,15 @@ esp_err_t mygpio_digital_write(uint8_t pin, bool state)
         return ESP_ERR_INVALID_ARG;
     }
 
-    uint32_t mask = 1UL << (pin & 31);
+    uint32_t mask = 1UL << (pin & MYGPIO_BANK_BIT_MASK);
 
     if (state == true) {
-        volatile uint32_t *reg = pin < 32 ? &MYGPIO_GPIO_OUT_W1TS : &MYGPIO_GPIO_OUT1_W1TS;
+        volatile uint32_t *reg = pin < MYGPIO_BANK_WIDTH ? &MYGPIO_GPIO_OUT_W1TS : &MYGPIO_GPIO_OUT1_W1TS;
         *reg = mask;
         return ESP_OK;
     }
 
-    volatile uint32_t *reg = pin < 32 ? &MYGPIO_GPIO_OUT_W1TC : &MYGPIO_GPIO_OUT1_W1TC;
+    volatile uint32_t *reg = pin < MYGPIO_BANK_WIDTH ? &MYGPIO_GPIO_OUT_W1TC : &MYGPIO_GPIO_OUT1_W1TC;
     *reg = mask;
 
     return ESP_OK;
@@ -95,8 +95,8 @@ esp_err_t mygpio_get_level(uint8_t pin, bool *state)
         return ESP_ERR_INVALID_ARG;
     }
 
-    uint32_t input = pin < 32 ? MYGPIO_GPIO_IN : MYGPIO_GPIO_IN1;
-    *state = (input & (1UL << (pin & 31))) != 0;
+    uint32_t input = pin < MYGPIO_BANK_WIDTH ? MYGPIO_GPIO_IN : MYGPIO_GPIO_IN1;
+    *state = (input & (1UL << (pin & MYGPIO_BANK_BIT_MASK))) != 0;
     return ESP_OK;
 }
 
@@ -117,9 +117,9 @@ esp_err_t mygpio_set_intr(uint8_t pin, mygpio_intr_type_t type,
     mygpio_set_direction(pin, MYGPIO_MODE_INPUT);
     intr->callback = cb;
     intr->ctx = ctx;
-    intr->mask = 1UL << (pin & 31);
-    intr->clear = pin < 32 ? &MYGPIO_GPIO_STATUS_W1TC : &MYGPIO_GPIO_STATUS1_W1TC;
-    volatile uint32_t *status = pin < 32 ? &MYGPIO_GPIO_INTR0 : &MYGPIO_GPIO_INTR1_0;
+    intr->mask = 1UL << (pin & MYGPIO_BANK_BIT_MASK);
+    intr->clear = pin < MYGPIO_BANK_WIDTH ? &MYGPIO_GPIO_STATUS_W1TC : &MYGPIO_GPIO_STATUS1_W1TC;
+    volatile uint32_t *status = pin < MYGPIO_BANK_WIDTH ? &MYGPIO_GPIO_INTR0 : &MYGPIO_GPIO_INTR1_0;
 
     esp_err_t err = esp_intr_alloc_intrstatus(
         MYGPIO_INTR_SOURCE, ESP_INTR_FLAG_SHARED | ESP_INTR_FLAG_LEVEL1,
