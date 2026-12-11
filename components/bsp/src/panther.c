@@ -30,11 +30,6 @@ esp_err_t panther_init(void)
         ESP_LOGE(TAG, "Could not start panther buttons");
     }
 
-    ret = panther_lcd_init();
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Could not start panther screen");
-    }
-
     initialized = true;
     ESP_LOGI(TAG, "panther BSP initialized");
 
