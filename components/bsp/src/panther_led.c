@@ -1,3 +1,7 @@
+/**
+ * @file panther_led.c
+ * @brief Configure and control the Panther board RGB, status, and strip LEDs.
+ */
 #include "esp_log.h"
 #include "mygpio.h"
 #include "panther_led.h"
