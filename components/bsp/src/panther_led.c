@@ -1,16 +1,4 @@
-<<<<<<< HEAD
-/**
- * @file panther_led.c
- * @details bsp led configuration
- * @author Saul Velo Loya
- */
-#include <stdint.h>
-#include "stdbool.h"
-#include "esp_err.h"
-#include "panther_led.h"
-=======
 #include "esp_log.h"
->>>>>>> dev
 #include "mygpio.h"
 #include "panther_led.h"
 #include "driver/ledc.h"
@@ -94,40 +82,6 @@ static esp_err_t panther_led_set(panther_led_id_t led_idx, bool on)
 
 esp_err_t panther_led_init(void)
 {
-<<<<<<< HEAD
-    for (int i = 0; i < PANTHER_LED_COUNT; i++) {
-        esp_err_t ret = mygpio_set_direction(led_pins[i], MYGPIO_MODE_OUTPUT);
-        if (ret != ESP_OK) {
-            return ret;
-        }
-
-        ret = panther_led_set(i, false);
-        if (ret != ESP_OK) {
-            return ret;
-        }
-    }
-
-    return ESP_OK;
-}
-
-esp_err_t panther_led_on(panther_led_id_t led_idx)
-{
-    return panther_led_set(led_idx, true);
-}
-
-esp_err_t panther_led_off(panther_led_id_t led_idx)
-{
-    return panther_led_set(led_idx, false);
-}
-
-esp_err_t panther_led_toggle(panther_led_id_t led_idx)
-{
-    if (led_idx >= PANTHER_LED_COUNT) {
-        return ESP_ERR_INVALID_ARG;
-    }
-
-    return panther_led_set(led_idx, led_state[led_idx] == false);
-=======
     const ledc_timer_config_t timer = {         // Configure ledc timer for RGB led
         .speed_mode = LEDC_LOW_SPEED_MODE,
         .duty_resolution = LEDC_TIMER_8_BIT,
@@ -183,5 +137,4 @@ esp_err_t panther_led_status_set(bool state)
 esp_err_t panther_led_strip_set(panther_led_strip_id_e index, bool level)
 {
     return mygpio_set_level(strip_led_map[index], level);
->>>>>>> dev
 }
