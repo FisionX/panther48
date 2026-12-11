@@ -27,7 +27,7 @@ typedef enum {
 } mygpio_intr_type_t;
 
 esp_err_t mygpio_set_direction(uint8_t pin, mygpio_mode_t mode);
-esp_err_t mygpio_set_level(uint8_t pin, bool state);
+esp_err_t mygpio_digital_write(uint8_t pin, bool state);
 esp_err_t mygpio_get_level(uint8_t pin, bool *state);
 
 esp_err_t mygpio_set_intr(uint8_t pin, mygpio_intr_type_t type,
