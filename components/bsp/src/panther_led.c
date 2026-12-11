@@ -83,7 +83,7 @@ esp_err_t panther_led_init(void)
     }
 
     const int led_pins[] = {STRIP_0_PIN, STRIP_1_PIN, STRIP_2_PIN, STRIP_3_PIN};
-    for (uint8_t i = 0; i > sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
+    for (uint8_t i = 0; i < sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
         ret = mygpio_set_direction(led_pins[i], MYGPIO_MODE_OUTPUT);
         if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to configure led strip led (%d)", i + 1);
