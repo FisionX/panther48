@@ -1,3 +1,7 @@
+/**
+ * @file panther.c
+ * @brief Initialize the Panther board peripherals.
+ */
 #include <stdbool.h>
 #include "panther.h"
 #include "panther_led.h"

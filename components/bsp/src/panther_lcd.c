@@ -1,3 +1,7 @@
+/**
+ * @file panther_lcd.c
+ * @brief Provide the Panther board LCD initialization stub.
+ */
 #include "panther_lcd.h"
 #include "esp_log.h"
 

@@ -1,3 +1,7 @@
+/**
+ * @file panther_led.h
+ * @brief Declare APIs for the Panther board RGB, status, and strip LEDs.
+ */
 #pragma once
 
 #include "esp_err.h"
