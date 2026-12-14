@@ -1,6 +1,7 @@
 /**
  * @file application.h
  * @brief Application initialization and button-controlled LED task.
+ * @author Saul Velo
  */
 #pragma once
 #include <stdint.h>

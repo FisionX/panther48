@@ -1,11 +1,13 @@
 /**
  * @file app.c
  * @brief Button 1 cycles RGB colors; button 2 rotates the lit strip LED.
+ * @author Saul Velo
  */
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include "app.h"
+#include "esp_log.h"
 #include "panther_btn.h"
 #include "panther_led.h"
 #include "freertos/FreeRTOS.h"
@@ -20,6 +22,7 @@ typedef struct {
     TickType_t changed_at;
 } app_btn_state_t;
 
+static const char TAG[] = "app";
 static TaskHandle_t app_task_handle;
 static const uint8_t app_rgb_colors[][3] = {
     {255,   0,   0},
@@ -34,6 +37,12 @@ static const panther_led_strip_id_e app_strip_leds[] = {
     PANTHER_LED_1, PANTHER_LED_2, PANTHER_LED_3, PANTHER_LED_4,
 };
 
+/**
+ * @brief Detect a debounced press of an active-low button.
+ * @param button BSP button identifier to read.
+ * @param[in,out] state Persistent debounce state for this button; must be non-NULL.
+ * @return true once per stable press; false during release, bounce, or a held press.
+ */
 static bool app_btn_pressed(panther_btn_index_e button, app_btn_state_t *state)
 {
     bool level = panther_btn_get(button);
@@ -54,6 +63,11 @@ static bool app_btn_pressed(panther_btn_index_e button, app_btn_state_t *state)
     return level == false;
 }
 
+/**
+ * @brief Turn on the selected strip LED and turn off the others.
+ * @param selected Zero-based index into app_strip_leds; must be within the array.
+ * @return ESP_OK on success, or the first BSP LED error.
+ */
 static esp_err_t app_strip_select(size_t selected)
 {
     for (size_t i = 0; i < sizeof(app_strip_leds) / sizeof(app_strip_leds[0]); ++i) {
@@ -66,6 +80,11 @@ static esp_err_t app_strip_select(size_t selected)
     return ESP_OK;
 }
 
+/**
+ * @brief Poll buttons to cycle RGB colors and rotate the lit strip LED.
+ * @param ctx Unused FreeRTOS task context.
+ * @note Runs indefinitely, delaying between polls and logging each debounced press.
+ */
 static void app_task_run(void *ctx)
 {
     (void)ctx;
@@ -76,12 +95,14 @@ static void app_task_run(void *ctx)
 
     while (true) {
         if (app_btn_pressed(PANTHER_BTN_1, &rgb_button)) {
+            ESP_LOGI(TAG, "Button 1 pressed: cycling RGB color");
             color = (color + 1) % (sizeof(app_rgb_colors) / sizeof(app_rgb_colors[0]));
             ESP_ERROR_CHECK_WITHOUT_ABORT(panther_led_rgb_set(
                 app_rgb_colors[color][0], app_rgb_colors[color][1], app_rgb_colors[color][2]));
         }
 
         if (app_btn_pressed(PANTHER_BTN_2, &strip_button)) {
+            ESP_LOGI(TAG, "Button 2 pressed: rotating strip LED");
             led = (led + 1) % (sizeof(app_strip_leds) / sizeof(app_strip_leds[0]));
             ESP_ERROR_CHECK_WITHOUT_ABORT(app_strip_select(led));
         }
@@ -90,6 +111,14 @@ static void app_task_run(void *ctx)
     }
 }
 
+/**
+ * @brief Initialize BSP LEDs and buttons, then start the application task.
+ * @details Starts with the RGB LED red and the first strip LED lit.
+ * @retval ESP_OK Initialization succeeded and the task was created.
+ * @retval ESP_ERR_INVALID_STATE The application task already exists.
+ * @retval ESP_ERR_NO_MEM The application task could not be created.
+ * @return A BSP error if button or LED initialization or initial output setup fails.
+ */
 esp_err_t app_init(void)
 {
     if (app_task_handle != NULL) {
