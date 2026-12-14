@@ -14,7 +14,7 @@
 #include "regs/regs.h"
 
 #define SET_BIT(reg, x)   (reg |= (1UL << (x)))
-#define UNSET_BIT(reg, x) (reg &= !(1UL << (x)))
+#define UNSET_BIT(reg, x) (reg &= ~(1UL << (x)))
 #define GET_BIT(reg, x)   ((reg >> x) & 0x1)
 
 #define MYGPIO_PIN_COUNT              40
@@ -94,7 +94,7 @@ esp_err_t mygpio_set_direction(uint8_t pin, mygpio_mode_t mode)
 
     UNSET_BIT(GPIO_ENABLE, pin); // Disable output mode
 
-    if (mygpio_config_iomux_in((volatile uint32_t*)&IOMUX_ADDR[pin]) != ESP_OK) {
+    if (mygpio_config_iomux_in((volatile uint32_t *)(uintptr_t)IOMUX_ADDR[pin]) != ESP_OK) {
         return ESP_FAIL;
     }
 
@@ -108,11 +108,11 @@ esp_err_t mygpio_set_level(uint8_t pin, bool state)
     }
 
     if (state) {
-        SET_BIT(GPIO_ENABLE, pin);
+        SET_BIT(GPIO_OUT, pin);
         return ESP_OK;
     }
 
-    UNSET_BIT(GPIO_ENABLE, pin);
+    UNSET_BIT(GPIO_OUT, pin);
     return ESP_OK;
 }
 
