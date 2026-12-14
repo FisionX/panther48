@@ -18,4 +18,4 @@ This project does not use `else` statements, it uses explicit comparison `statem
 `!statement`, the naming for each function or type has the format `<component>_<module>_<action>` eg:
 for a function in the panther bsp module to turn on a led goes like `panther_led_on(led_idx)` this helps with
 the redability of the code and makes it easy to track which file does the function comes from without relying on
-the linter.
+the linter, also it's recommended to use helper static functions and keep them at the begining of the file.
