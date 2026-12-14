@@ -15,6 +15,8 @@
 
 #define APP_BTN_POLL_MS     10
 #define APP_BTN_DEBOUNCE_MS 30
+#define APP_BTN_RGB_CHANGE_BTN PANTHER_BTN_2
+#define APP_BTN_STRIP_ROTATE_BTN PANTHER_BTN_1
 
 typedef struct {
     bool sample;
@@ -94,14 +96,14 @@ static void app_task_run(void *ctx)
     size_t led = 0;
 
     while (true) {
-        if (app_btn_pressed(PANTHER_BTN_1, &rgb_button)) {
+        if (app_btn_pressed(APP_BTN_RGB_CHANGE_BTN, &rgb_button)) {
             ESP_LOGI(TAG, "Button 1 pressed: cycling RGB color");
             color = (color + 1) % (sizeof(app_rgb_colors) / sizeof(app_rgb_colors[0]));
             ESP_ERROR_CHECK_WITHOUT_ABORT(panther_led_rgb_set(
                 app_rgb_colors[color][0], app_rgb_colors[color][1], app_rgb_colors[color][2]));
         }
 
-        if (app_btn_pressed(PANTHER_BTN_2, &strip_button)) {
+        if (app_btn_pressed(APP_BTN_STRIP_ROTATE_BTN, &strip_button)) {
             ESP_LOGI(TAG, "Button 2 pressed: rotating strip LED");
             led = (led + 1) % (sizeof(app_strip_leds) / sizeof(app_strip_leds[0]));
             ESP_ERROR_CHECK_WITHOUT_ABORT(app_strip_select(led));

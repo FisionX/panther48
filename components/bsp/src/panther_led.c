@@ -97,6 +97,12 @@ esp_err_t panther_led_init(void)
         }
     }
 
+    ret = mygpio_set_direction(LED_STATUS, MYGPIO_MODE_OUTPUT);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to configurate led status blue");
+        return ret;
+    }
+
     return ret;
 }
 
