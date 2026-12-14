@@ -101,7 +101,7 @@ esp_err_t mygpio_set_direction(uint8_t pin, mygpio_mode_t mode)
     return ESP_OK;
 }
 
-esp_err_t mygpio_digital_write(uint8_t pin, bool state)
+esp_err_t mygpio_set_level(uint8_t pin, bool state)
 {
     if (IS_GPIO(pin) == false) {
         return ESP_ERR_INVALID_ARG;

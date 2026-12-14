@@ -33,21 +33,7 @@ typedef enum {
  * @return ESP_OK on success
  */
 esp_err_t mygpio_set_direction(uint8_t pin, mygpio_mode_t mode);
-
-/**
- * @brief Set the digital output level of a pin configured as an output.
- * @param pin GPIO number supported by the selected port and board.
- * @param state true for high, false for low.
- * @return ESP_OK on success, or an error from the selected port.
- */
-esp_err_t mygpio_digital_write(uint8_t pin, bool state);  // todo: rename to just `mygpio_set()`
-
-/**
- * @brief Read a pin's digital input level.
- * @param pin GPIO number supported by the selected port and board.
- * @param[out] state Non-NULL pointer receiving true for high or false for low on success.
- * @return ESP_OK on success, or an error from the selected port.
- */
+esp_err_t mygpio_set_level(uint8_t pin, bool state);
 esp_err_t mygpio_get_level(uint8_t pin, bool *state);
 
 /**

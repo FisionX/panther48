@@ -1,3 +1,7 @@
+/**
+ * @file panther_lcd.h
+ * @brief Declare the Panther board LCD initialization API.
+ */
 #pragma once
 
 #include "esp_err.h"
