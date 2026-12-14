@@ -23,10 +23,10 @@ static const char TAG[] = "panther_led";
  * so the developer doesn't have to deal with the arrangement of the hardware
  */
 static const uint8_t strip_led_map[] = {
-    [PANTHER_LED_STRIP_1] = STRIP_0_PIN,
-    [PANTHER_LED_STRIP_2] = STRIP_1_PIN,
-    [PANTHER_LED_STRIP_3] = STRIP_2_PIN,
-    [PANTHER_LED_STRIP_4] = STRIP_3_PIN,
+    [PANTHER_LED_1] = STRIP_0_PIN,
+    [PANTHER_LED_2] = STRIP_1_PIN,
+    [PANTHER_LED_3] = STRIP_2_PIN,
+    [PANTHER_LED_4] = STRIP_3_PIN,
 };
 
 static esp_err_t set_ledc_channel(ledc_channel_t channel, uint8_t gpio)
