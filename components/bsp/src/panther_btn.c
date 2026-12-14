@@ -1,6 +1,7 @@
 /**
  * @file panther_btn.c
  * @brief Configure Panther board buttons, read their states, and register callbacks.
+ * @author Saul Velo
  */
 #include <stdbool.h>
 #include <stddef.h>

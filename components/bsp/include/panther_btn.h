@@ -1,6 +1,7 @@
 /**
  * @file panther_btn.h
  * @brief Declare Panther board button identifiers, state access, and callback APIs.
+ * @author Saul Velo
  */
 #pragma once
 
