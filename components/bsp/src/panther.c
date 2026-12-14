@@ -6,7 +6,6 @@
 #include "panther.h"
 #include "panther_led.h"
 #include "panther_btn.h"
-#include "panther_lcd.h"
 #include "esp_log.h"
 #include "esp_cpu.h"
 
@@ -32,11 +31,6 @@ esp_err_t panther_init(void)
     ret = panther_btn_init();
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Could not start panther buttons");
-    }
-
-    ret = panther_lcd_init();
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Could not start panther screen");
     }
 
     initialized = true;
