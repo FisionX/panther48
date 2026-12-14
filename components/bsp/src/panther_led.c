@@ -7,9 +7,9 @@
 
 #define LED_STATUS 5
 
-#define RGB_LED_R 14
-#define RGB_LED_B 12
-#define RGB_LED_G 13
+#define RGB_LED_R_PIN 14
+#define RGB_LED_B_PIN 12
+#define RGB_LED_G_PIN 13
 
 #define STRIP_0_PIN 2
 #define STRIP_1_PIN 4
@@ -74,7 +74,7 @@ esp_err_t panther_led_init(void)
         ESP_LOGE(TAG, "Failed to config ledc timer");
     }
 
-    const int pins[] = {RGB_LED_R, RGB_LED_G, RGB_LED_B};
+    const int pins[] = {RGB_LED_R_PIN, RGB_LED_G_PIN, RGB_LED_B_PIN};
     for (uint8_t i = 0; i < 3; ++i) {               // Set ledc_channel_config for each RGB GPIO
         ret = set_ledc_channel(i, pins[i]);
         if (ret != ESP_OK) {
