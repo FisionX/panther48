@@ -76,6 +76,7 @@ esp_err_t panther_led_init(void)
     esp_err_t ret = ledc_timer_config(&timer);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to config ledc timer");
+        return ret;
     }
 
     const int pins[] = {RGB_LED_R_PIN, RGB_LED_G_PIN, RGB_LED_B_PIN};
@@ -83,6 +84,7 @@ esp_err_t panther_led_init(void)
         ret = set_ledc_channel(i, pins[i]);
         if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to configure ledc channel (%d)", i);
+            return ret;
         }
     }
 
@@ -91,6 +93,7 @@ esp_err_t panther_led_init(void)
         ret = mygpio_set_direction(led_pins[i], MYGPIO_MODE_OUTPUT);
         if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to configure led strip led (%d)", i + 1);
+            return ret;
         }
     }
 
