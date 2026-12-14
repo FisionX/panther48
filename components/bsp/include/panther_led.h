@@ -12,10 +12,10 @@ extern "C" {
 
 /** @brief Identifiers for the four LED strips. */
 typedef enum panther_led_strip_id {
-    PANTHER_LED_STRIP_1,
-    PANTHER_LED_STRIP_2,
-    PANTHER_LED_STRIP_3,
-    PANTHER_LED_STRIP_4,
+    PANTHER_LED_1,
+    PANTHER_LED_2,
+    PANTHER_LED_3,
+    PANTHER_LED_4,
 } panther_led_strip_id_e;
 
 /**

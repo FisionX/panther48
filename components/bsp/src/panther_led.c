@@ -11,9 +11,9 @@
 
 #define LED_STATUS 5
 
-#define RGB_LED_R 14
-#define RGB_LED_B 12
-#define RGB_LED_G 13
+#define RGB_LED_R_PIN 14
+#define RGB_LED_B_PIN 12
+#define RGB_LED_G_PIN 13
 
 #define STRIP_0_PIN 2
 #define STRIP_1_PIN 4
@@ -27,10 +27,10 @@ static const char TAG[] = "panther_led";
  * so the developer doesn't have to deal with the arrangement of the hardware
  */
 static const uint8_t strip_led_map[] = {
-    [PANTHER_LED_STRIP_1] = STRIP_0_PIN,
-    [PANTHER_LED_STRIP_2] = STRIP_1_PIN,
-    [PANTHER_LED_STRIP_3] = STRIP_2_PIN,
-    [PANTHER_LED_STRIP_4] = STRIP_3_PIN,
+    [PANTHER_LED_1] = STRIP_0_PIN,
+    [PANTHER_LED_2] = STRIP_1_PIN,
+    [PANTHER_LED_3] = STRIP_2_PIN,
+    [PANTHER_LED_4] = STRIP_3_PIN,
 };
 
 static esp_err_t set_ledc_channel(ledc_channel_t channel, uint8_t gpio)
@@ -78,7 +78,7 @@ esp_err_t panther_led_init(void)
         ESP_LOGE(TAG, "Failed to config ledc timer");
     }
 
-    const int pins[] = {RGB_LED_R, RGB_LED_G, RGB_LED_B};
+    const int pins[] = {RGB_LED_R_PIN, RGB_LED_G_PIN, RGB_LED_B_PIN};
     for (uint8_t i = 0; i < 3; ++i) {               // Set ledc_channel_config for each RGB GPIO
         ret = set_ledc_channel(i, pins[i]);
         if (ret != ESP_OK) {
@@ -87,7 +87,7 @@ esp_err_t panther_led_init(void)
     }
 
     const int led_pins[] = {STRIP_0_PIN, STRIP_1_PIN, STRIP_2_PIN, STRIP_3_PIN};
-    for (uint8_t i = 0; i > sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
+    for (uint8_t i = 0; i < sizeof(led_pins)/sizeof(led_pins[0]); i++) { // Configure all led pins as outputs with our custom gpio library
         ret = mygpio_set_direction(led_pins[i], MYGPIO_MODE_OUTPUT);
         if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to configure led strip led (%d)", i + 1);
