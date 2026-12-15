@@ -29,6 +29,10 @@
 #define MYGPIO_INTR_CPU0_ENABLE       4
 #define MYGPIO_INTR_CPU1_ENABLE       1
 
+/**
+ * @brief Per-pin interrupt state containing the callback, context, allocation
+ * handle, status and clear register pointers, and pin bit mask.
+ */
 typedef struct {
     intr_handler_t callback;
     void *ctx;
@@ -40,6 +44,12 @@ typedef struct {
 
 static mygpio_intr_t gpio_interrupts[MYGPIO_PIN_COUNT];
 
+/**
+ * @brief Enable input and pullup, and disable pulldown and sleep selection.
+ *
+ * @param[in,out] reg Pointer to the pin's IOMUX register.
+ * @return ESP_OK.
+ */
 static esp_err_t mygpio_config_iomux_in(volatile uint32_t *reg)
 {
     UNSET_BIT(*reg, FUN_WPD);
@@ -50,6 +60,11 @@ static esp_err_t mygpio_config_iomux_in(volatile uint32_t *reg)
     return ESP_OK;
 }
 
+/**
+ * @brief Clear a pending pin interrupt and invoke its callback.
+ *
+ * @param arg Pointer to the pin's mygpio_intr_t state.
+ */
 static void mygpio_isr(void *arg)
 {
     mygpio_intr_t *intr = arg;
@@ -60,10 +75,10 @@ static void mygpio_isr(void *arg)
 }
 
 /**
- * @brief fills mygpio_intr_t value
+ * @brief Disable pin interrupts and output, and initialize interrupt registers.
  *
- * @param pin gpio pin
- * @param intr [out] pinter to a mygpio_intr_t to fill
+ * @param pin GPIO pin to configure.
+ * @param[out] intr Interrupt state whose register pointers and mask are filled.
  */
 static void fill_interrupt(uint8_t pin, mygpio_intr_t *intr)
 {
@@ -81,6 +96,14 @@ static void fill_interrupt(uint8_t pin, mygpio_intr_t *intr)
     intr->clear = &GPIO.status1_w1tc.val;
 }
 
+/**
+ * @brief Set a GPIO pin to output or input with pullup enabled.
+ *
+ * @param pin GPIO pin to configure.
+ * @param mode MYGPIO_MODE_OUTPUT for output; other values select input.
+ * @return ESP_OK on success, ESP_ERR_INVALID_ARG for an invalid pin, or
+ *         ESP_FAIL if input configuration fails.
+ */
 esp_err_t mygpio_set_direction(uint8_t pin, mygpio_mode_t mode)
 {
     if (IS_GPIO(pin) == false) {
@@ -101,6 +124,13 @@ esp_err_t mygpio_set_direction(uint8_t pin, mygpio_mode_t mode)
     return ESP_OK;
 }
 
+/**
+ * @brief Set a GPIO pin's output level.
+ *
+ * @param pin GPIO pin to update.
+ * @param state True for high, false for low.
+ * @return ESP_OK on success or ESP_ERR_INVALID_ARG for an invalid pin.
+ */
 esp_err_t mygpio_set_level(uint8_t pin, bool state)
 {
     if (IS_GPIO(pin) == false) {
@@ -144,6 +174,8 @@ esp_err_t mygpio_set_intr(uint8_t pin, mygpio_intr_type_t type,
 
     fill_interrupt(pin, intr);
 
+    // Select GPIO input mode, disable pulldown and sleep selection, and enable
+    // the pullup on pins that support it while preserving other IOMUX settings.
     volatile uint32_t *iomux = (volatile uint32_t *)(uintptr_t)IOMUX_ADDR[pin];
     *iomux = (*iomux & ~(MYGPIO_IOMUX_FUNCTION_MASK | MYGPIO_IOMUX_PULLDOWN |
                         MYGPIO_IOMUX_SLEEP_SELECT)) |
@@ -168,6 +200,13 @@ esp_err_t mygpio_set_intr(uint8_t pin, mygpio_intr_type_t type,
     return ESP_OK;
 }
 
+/**
+ * @brief Read a GPIO pin's input level.
+ *
+ * @param pin GPIO pin to read.
+ * @param[out] state Non-NULL pointer receiving true for high or false for low.
+ * @return ESP_OK on success or ESP_ERR_INVALID_ARG for an invalid pin.
+ */
 esp_err_t mygpio_get_level(uint8_t pin, bool *state)
 {
     if (IS_GPIO(pin) == false) {
