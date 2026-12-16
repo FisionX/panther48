@@ -1,60 +1,40 @@
-/**
- * @file mygpio_hal.h
- * @details Hardware Abstraction definitions for mygpio library
- * This library is just a demonstration, nobody with a perfectly
- * working brain would directly mess with the plain registers on
- * a real application...
- * @author Fernando R. Jacobo
- */
 #pragma once
-#ifndef MY_GPIO_HAL_H
-#define MY_GPIO_HAL_H
+#include <stdint.h>
 
-#include <stdio.h>
-#include "sdkconfig.h"
+// ESP32 GPIO and IO MUX registers.
+#define MYGPIO_HWREG32(addr) (*(volatile uint32_t *)(uintptr_t)(addr))
+#define MYGPIO_BASE 0x3FF44000UL
+#define MYGPIO_GPIO_OUT_W1TS MYGPIO_HWREG32(MYGPIO_BASE + 0x08)
+#define MYGPIO_GPIO_OUT_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x0C)
+#define MYGPIO_GPIO_OUT1_W1TS MYGPIO_HWREG32(MYGPIO_BASE + 0x14)
+#define MYGPIO_GPIO_OUT1_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x18)
+#define MYGPIO_GPIO_ENABLE_W1TS MYGPIO_HWREG32(MYGPIO_BASE + 0x24)
+#define MYGPIO_GPIO_ENABLE_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x28)
+#define MYGPIO_GPIO_ENABLE1_W1TS MYGPIO_HWREG32(MYGPIO_BASE + 0x30)
+#define MYGPIO_GPIO_ENABLE1_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x34)
+#define MYGPIO_GPIO_IN MYGPIO_HWREG32(MYGPIO_BASE + 0x3C)
+#define MYGPIO_GPIO_IN1 MYGPIO_HWREG32(MYGPIO_BASE + 0x40)
+#define MYGPIO_GPIO_STATUS MYGPIO_HWREG32(MYGPIO_BASE + 0x44)
+#define MYGPIO_GPIO_STATUS_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x4C)
+#define MYGPIO_GPIO_STATUS1 MYGPIO_HWREG32(MYGPIO_BASE + 0x50)
+#define MYGPIO_GPIO_STATUS1_W1TC MYGPIO_HWREG32(MYGPIO_BASE + 0x58)
+#define MYGPIO_GPIO_PIN(pin) MYGPIO_HWREG32(MYGPIO_BASE + 0x88 + 4UL * (pin))
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#define MYGPIO_GPIO_INT_TYPE_SHIFT 7
+#define MYGPIO_GPIO_INT_TYPE_MASK (7UL << MYGPIO_GPIO_INT_TYPE_SHIFT)
+#define MYGPIO_GPIO_INT_ENA_SHIFT 13
+#define MYGPIO_GPIO_INT_ENA_MASK (31UL << MYGPIO_GPIO_INT_ENA_SHIFT)
+#define MYGPIO_GPIO_CPU0_INTR_ENABLE (4UL << MYGPIO_GPIO_INT_ENA_SHIFT)
+#define MYGPIO_GPIO_CPU1_INTR_ENABLE (1UL << MYGPIO_GPIO_INT_ENA_SHIFT)
+#define MYGPIO_GPIO_INTR_SOURCE 22
 
-#define IS_IN_RANGE(val, min, max) ((val) >= (min) && (val) <= (max))
+#define MYGPIO_PIN_COUNT 40
+#define MYGPIO_IOMUX_PIN(pin) MYGPIO_HWREG32(mygpio_iomux_addr[pin])
+#define MYGPIO_IOMUX_SLEEP_SELECT (1UL << 1)
+#define MYGPIO_IOMUX_PULLDOWN (1UL << 7)
+#define MYGPIO_IOMUX_PULLUP (1UL << 8)
+#define MYGPIO_IOMUX_INPUT_ENABLE (1UL << 9)
+#define MYGPIO_IOMUX_FUNCTION_MASK (7UL << 12)
+#define MYGPIO_IOMUX_GPIO_FUNCTION (2UL << 12)
 
-#define IS_GPIO(val) (              \
-    ((val) > 4)                    \
-    || IS_IN_RANGE((val), 5, 5)   \
-    || IS_IN_RANGE((val), 21, 23)   \
-    || IS_IN_RANGE((val), 25, 27)   \
-    || IS_IN_RANGE((val), 32, 39)   \
-)
-
-#define HWREG32(x)		(*((volatile uint32_t *)(x)))
-#define BIT_MSK(X)      (1UL<<X)
-
-//GPIO
-#if CONFIG_IDF_TARGET_ESP32
-
-#define GPIO_OUT			(HWREG32(0x3FF44004))
-#define GPIO_W1TS			(HWREG32(0x3FF44008))
-#define GPIO_W1TC			(HWREG32(0x3FF4400C))
-#define GPIO_ENABLE			(HWREG32(0x3FF44020))
-#define GPIO_ENABLE_W1TS	(HWREG32(0x3FF44024))
-#define GPIO_ENABLE_W1TC	(HWREG32(0x3FF44028))
-#define GPIO_IN				(HWREG32(0x3FF4403C))
-
-#define GPIO_PIN(n)       (HWREG32(0x3FF44088 + (x04 * (n))))
-
-#define FUN_IE  9
-#define MCU_SEL 12
-#define FUN_WPU 8
-#define FUN_WPD 7
-#define SLP_SEL 1
-
-#endif // CONFIG_IDF_TARGET_ESP32
-
-extern const uint32_t IOMUX_ADDR[40];
-
-#ifdef __cplusplus
-}
-#endif
-
-#endif // MY_GPIO_HAL_H
+extern const uint32_t mygpio_iomux_addr[MYGPIO_PIN_COUNT];

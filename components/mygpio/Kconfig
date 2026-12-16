@@ -1,0 +1,7 @@
+menu "mygpio"
+    config MYGPIO_BACKEND_DIRECT
+        bool "Use custom mygpio implementation"
+        default y
+        help
+            Use a custom implementation for gpio driver
+endmenu
