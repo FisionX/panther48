@@ -2,10 +2,12 @@
  * @file panther_led.c
  * @brief Configure and control the Panther board RGB, status, and strip LEDs.
  */
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "mygpio.h"
 #include "panther_led.h"
 #include "driver/ledc.h"
+#include "hal/gpio_ll.h"
 
 #define TIMER_HZ   5000
 
@@ -97,6 +99,12 @@ esp_err_t panther_led_init(void)
         }
     }
 
+    ret = mygpio_set_direction(LED_STATUS, MYGPIO_MODE_OUTPUT);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to configurate led status blue");
+        return ret;
+    }
+
     return ret;
 }
 
@@ -115,9 +123,10 @@ esp_err_t panther_led_rgb_set(uint8_t r, uint8_t g, uint8_t b)
     return ESP_OK;
 }
 
-esp_err_t panther_led_status_set(bool state)
+esp_err_t IRAM_ATTR panther_led_status_set(bool state)
 {
-    return mygpio_set_level(LED_STATUS, state);
+    gpio_ll_set_level(&GPIO, LED_STATUS, state);
+    return ESP_OK;
 }
 
 esp_err_t panther_led_strip_set(panther_led_strip_id_e index, bool level)

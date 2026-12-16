@@ -3,10 +3,8 @@
  * @details Main file containing the entry point of the program
  * @author Fernando R Jacobo & Alejandro Rocha
  */
-#include "freertos/FreeRTOS.h"
 #include "app.h"
 #include "esp_log.h"
-#include "sdkconfig.h"
 
 static const char *TAG = "main";
 
@@ -16,8 +14,6 @@ void app_main(void)
     // Let the application choose the behavior; no pin or register access here.
     esp_err_t ret = app_init();
     if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to start LED: %s", esp_err_to_name(ret));
-        vTaskDelay(portMAX_DELAY); // Stop the esp from entering a restarting loop
-        return;
+        ESP_LOGE(TAG, "Failed to start application: %s", esp_err_to_name(ret));
     }
 }

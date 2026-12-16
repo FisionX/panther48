@@ -34,9 +34,9 @@ esp_err_t panther_led_init(void);
 esp_err_t panther_led_rgb_set(uint8_t r, uint8_t g, uint8_t b);
 
 /**
- * @brief Set the status LED GPIO level.
+ * @brief Set the status LED GPIO level from task or interrupt context.
  * @param state true for high, false for low.
- * @return ESP_OK on success, or a GPIO error.
+ * @return ESP_OK.
  */
 esp_err_t panther_led_status_set(bool state);
 

@@ -8,5 +8,6 @@ idf_component_register(
                 PRIV_REQUIRES
                     driver
                     esp_driver_ledc
+                    esp_hal_gpio
                     mygpio
                     mytimer)
