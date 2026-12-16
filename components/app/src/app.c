@@ -7,7 +7,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include "app.h"
+#include "esp_attr.h"
 #include "esp_log.h"
+#include "mytimer.h"
 #include "panther_btn.h"
 #include "panther_led.h"
 #include "freertos/FreeRTOS.h"
@@ -17,6 +19,8 @@
 #define APP_BTN_DEBOUNCE_MS 30
 #define APP_BTN_RGB_CHANGE_BTN PANTHER_BTN_2
 #define APP_BTN_STRIP_ROTATE_BTN PANTHER_BTN_1
+#define APP_STATUS_TIMER_ID 0
+#define APP_STATUS_PERIOD_US 500000
 
 typedef struct {
     bool sample;
@@ -26,6 +30,7 @@ typedef struct {
 
 static const char TAG[] = "app";
 static TaskHandle_t app_task_handle;
+static bool app_status_timer_initialized;
 static const uint8_t app_rgb_colors[][3] = {
     {255,   0,   0},
     {255, 255,   0},
@@ -38,6 +43,13 @@ static const uint8_t app_rgb_colors[][3] = {
 static const panther_led_strip_id_e app_strip_leds[] = {
     PANTHER_LED_1, PANTHER_LED_2, PANTHER_LED_3, PANTHER_LED_4,
 };
+
+static esp_err_t IRAM_ATTR app_status_timer_callback(void)
+{
+    static DRAM_ATTR bool app_status_on = true;
+    app_status_on = !app_status_on;
+    return panther_led_status_set(app_status_on);
+}
 
 /**
  * @brief Detect a debounced press of an active-low button.
@@ -85,7 +97,6 @@ static esp_err_t app_strip_select(size_t selected)
 /**
  * @brief Poll buttons to cycle RGB colors and rotate the lit strip LED.
  * @param ctx Unused FreeRTOS task context.
- * @note Runs indefinitely, delaying between polls and logging each debounced press.
  */
 static void app_task_run(void *ctx)
 {
@@ -114,12 +125,12 @@ static void app_task_run(void *ctx)
 }
 
 /**
- * @brief Initialize BSP LEDs and buttons, then start the application task.
- * @details Starts with the RGB LED red and the first strip LED lit.
- * @retval ESP_OK Initialization succeeded and the task was created.
+ * @brief Initialize the BSP and start the application task and status LED timer.
+ * @details Starts with the RGB LED red and the first strip and status LEDs lit.
+ * @retval ESP_OK Initialization succeeded and the timer and task are running.
  * @retval ESP_ERR_INVALID_STATE The application task already exists.
  * @retval ESP_ERR_NO_MEM The application task could not be created.
- * @return A BSP error if button or LED initialization or initial output setup fails.
+ * @return A BSP or timer error if setup fails.
  */
 esp_err_t app_init(void)
 {
@@ -147,9 +158,27 @@ esp_err_t app_init(void)
         return ret;
     }
 
+    ret = panther_led_status_set(true);
+    if (ret != ESP_OK) {
+        return ret;
+    }
+
+    if (app_status_timer_initialized == false) {
+        ret = mytimer_init(APP_STATUS_TIMER_ID, app_status_timer_callback);
+        if (ret != ESP_OK) {
+            return ret;
+        }
+        app_status_timer_initialized = true;
+    }
+
     if (xTaskCreate(app_task_run, "app", 2048, NULL, 1, &app_task_handle) != pdPASS) {
         return ESP_ERR_NO_MEM;
     }
 
-    return ESP_OK;
+    ret = mytimer_start_periodic(APP_STATUS_TIMER_ID, APP_STATUS_PERIOD_US);
+    if (ret != ESP_OK) {
+        vTaskDelete(app_task_handle);
+        app_task_handle = NULL;
+    }
+    return ret;
 }
