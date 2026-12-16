@@ -1,6 +1,6 @@
-#include <stdint.h>
+#include "regs.h"
 
-const uint32_t IOMUX_ADDR[40] =
+const uint32_t mygpio_iomux_addr[MYGPIO_PIN_COUNT] =
 {
     [0]  = 0x3FF49044,
     [1]  = 0x3FF49088,
